@@ -20,74 +20,110 @@
 
 ---
 
-TextileDB turns garment design into something you can describe, version, automate, and ship — from a plain-language brief to factory-ready tech packs.
+TextileDB turns garment design into something you can describe, version, automate, and ship — from a typed garment definition to factory-ready tech packs.
 
 **Design specs are the source of truth.** Switch your workflow at any point: agent, interactive studio, or code.
 
 ## Garment Creation
 
-- **Design clothes agentically**: Turn a brief into technical flats, graded specs, and mockups with your coding agent.
-- **Design clothes interactively**: Refine cut, fabric, construction, and fit in the studio.
+- **Design clothes agentically**: Turn a brief into technical flats, graded specs, and tech packs with your coding agent.
+- **Design clothes interactively**: Refine cut, fabric, construction, and fit in the local studio.
 - **Design clothes programmatically**: Define garments as data — connect catalogs, size runs, and production systems with code.
 
 ## Garment Automation
 
 - **Design systems**: Build a reusable library of silhouettes, fabrics, trims, and construction rules for your brand.
-- **Batch production files**: Generate tech packs, size runs, and marketing visuals across a full line.
+- **Batch production files**: Generate tech packs and size runs across a full line.
 - **Applications**: Ship a simple design tool or a full apparel studio on top of TextileDB.
-
-## What you get
-
-From a description (or a photo), TextileDB produces the artifacts manufacturers and merchandisers actually need:
-
-| Output | Purpose |
-| --- | --- |
-| Technical flats | Front/back production sketches with construction callouts |
-| Graded specs | Measurement tables across sizes with tolerances |
-| BOM & construction | Fabrics, trims, stitch types, seam allowances, Pantone callouts |
-| On-model & flat-lay visuals | Lookbook and product imagery without a photoshoot |
-| Tech pack PDF | Factory-ready package you can send to a manufacturer |
 
 ## Get started
 
-Try the hosted studio:
-
-```console
-open https://app.textiledb.com
-```
-
-Or clone this repository to explore and contribute:
+Requires Node.js 20+ and [pnpm](https://pnpm.io).
 
 ```console
 git clone https://github.com/textiledb/textiledb.git
 cd textiledb
+pnpm install
+pnpm build
+cd templates/hello-garment
+pnpm studio
 ```
 
-Docs and local setup live at [textiledb.com](https://textiledb.com).
+Render tech packs:
+
+```console
+pnpm render                 # one PDF per garment → ./out
+pnpm render:colorways       # one PDF per colorway (batch demo)
+```
+
+Scaffold a new project from the monorepo:
+
+```console
+pnpm exec textiledb create my-line
+cd my-line
+pnpm install
+pnpm studio
+```
 
 ## Pipeline
 
-1. **Describe** — Fabric, cut, color, construction details (or upload a reference photo)
-2. **Design** — Generate production-grade technical flats; refine interactively or in code
-3. **Visualize** — On-model mockups, flat-lays, and lookbook shots
-4. **Spec** — Graded measurements, BOM, stitch types, color callouts
-5. **Export** — Factory-ready tech pack + high-res marketing visuals
+1. **Define** — Fabric, cut, color, construction, and base-size measurements in `src/Root.ts`
+2. **Preview** — `textiledb studio` shows flats, graded specs, and BOM
+3. **Grade** — Size tables expand from the base size via a grade rule
+4. **Export** — `textiledb render` writes a factory-ready tech pack PDF
 
-## Discover TextileDB
+## Define a garment
 
-- **Product**
-  - [Website](https://textiledb.com)
-  - [How it works](https://textiledb.com/#pipeline)
-  - [Capabilities](https://textiledb.com/capabilities.html)
-  - [The garment journey](https://textiledb.com/journey.html)
-- **Studio**
-  - [Sign in](https://app.textiledb.com)
-- **Community**
-  - [GitHub Issues](https://github.com/textiledb/textiledb/issues)
-  - [Discussions](https://github.com/textiledb/textiledb/discussions)
-- **Commercial**
-  - [Pricing](https://textiledb.com/pricing.html)
-  - [About](https://textiledb.com)
+```ts
+import { defineGarment, registerGarment, getRegisteredGarments } from '@textiledb/core';
+
+registerGarment(
+  defineGarment({
+    id: 'relaxed-linen-shirt',
+    category: 'woven-shirt',
+    silhouette: 'relaxed',
+    fabric: { fiber: 'linen', weightGsm: 180 },
+    construction: { collar: 'camp', placket: 'french', cuff: 'none', hem: 'straight' },
+    measurements: { chest: 112, length: 72, shoulder: 48, sleeve: 24 },
+    gradeRule: 'mens-woven-standard',
+    sizeRange: ['XS', 'S', 'M', 'L', 'XL'],
+    colorways: [{ name: 'Natural', pantone: '11-0602 TPX' }],
+    bom: [{ part: 'shell', material: 'Linen', consumption: '2.1 yd' }],
+  }),
+);
+
+export { getRegisteredGarments };
+export const garments = getRegisteredGarments();
+```
+
+## Packages
+
+| Package | Purpose |
+| --- | --- |
+| `@textiledb/core` | Schema, `defineGarment`, `registerGarment`, `gradeSizes` |
+| `@textiledb/flats` | Parametric SVG technical flats (woven shirt + pant) |
+| `@textiledb/render` | Tech pack PDF export |
+| `@textiledb/studio` | Local Vite preview UI |
+| `@textiledb/cli` | `create` / `studio` / `render` commands |
+
+## CLI
+
+```console
+textiledb create [name]          # scaffold a project
+textiledb studio                 # local preview
+textiledb render <id>            # PDF for one garment
+textiledb render --all           # PDF for every garment
+textiledb render --all --colorways
+```
+
+## What you get
+
+| Output | Purpose |
+| --- | --- |
+| Technical flats | Front/back production sketches driven by construction knobs |
+| Graded specs | Measurement tables across sizes with tolerances |
+| BOM & construction | Fabrics, trims, and notes |
+| Tech pack PDF | Factory-ready package (summary, flats, specs, BOM) |
 
 ## Why open source
 
@@ -97,12 +133,12 @@ Clothing design should be a first-class programming problem.
 
 ## Status
 
-TextileDB is under active development. APIs, package names, and local tooling will land in this repository as they stabilize. The studio at [app.textiledb.com](https://app.textiledb.com) is the fastest way to try the product today.
+MVP covers the define → preview → tech pack loop for **woven shirts** and **woven pants**. APIs may change as the project grows. The hosted product at [app.textiledb.com](https://app.textiledb.com) is separate from this open-source framework.
 
 ## Contributing
 
-Issues and PRs are welcome. For larger ideas, open an issue first so we can align on direction.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Agent-oriented schema notes live in [AGENTS.md](AGENTS.md).
 
 ## License
 
-License to be published with the first public release.
+Apache License 2.0 — see [LICENSE](LICENSE).

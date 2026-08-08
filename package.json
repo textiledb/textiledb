@@ -1,0 +1,23 @@
+{
+  "name": "textiledb",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Design garments with code",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "build": "pnpm -r --filter './packages/*' run build",
+    "dev": "pnpm --filter @textiledb/studio dev",
+    "studio": "pnpm --filter @textiledb/cli exec textiledb studio --cwd ../../templates/hello-garment",
+    "render": "pnpm --filter @textiledb/cli exec textiledb render --all --cwd ../../templates/hello-garment",
+    "lint": "pnpm -r --filter './packages/*' run typecheck",
+    "typecheck": "pnpm -r --filter './packages/*' run typecheck"
+  },
+  "devDependencies": {
+    "@textiledb/cli": "workspace:*",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

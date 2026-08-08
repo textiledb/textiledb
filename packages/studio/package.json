@@ -1,0 +1,45 @@
+{
+  "name": "@textiledb/studio",
+  "version": "0.1.0",
+  "description": "Local preview studio for TextileDB garments",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "textiledb-studio": "./dist/server.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "ui",
+    "vite.config.ts"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx src/server.ts",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@textiledb/core": "workspace:*",
+    "@textiledb/flats": "workspace:*",
+    "@textiledb/render": "workspace:*",
+    "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "^0.25.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "vite": "^6.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "typescript": "^5.8.2"
+  }
+}
